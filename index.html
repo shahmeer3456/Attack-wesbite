@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CryptoVault Exchange - Secure Crypto Trading Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --text: #c9d1d9;
+      --green: #00d4aa;
+      --red: #ff3333;
+      --border: #30363d;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* === NORMAL PROFESSIONAL LOOK === */
+    header {
+      background: #010409;
+      border-bottom: 1px solid var(--border);
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      padding: 1rem 0;
+    }
+    nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      color: var(--green);
+      font-weight: 700;
+    }
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      margin: 0 1.5rem;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--green); }
+
+    .hero {
+      height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 2rem;
+    }
+    .hero h1 {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      background: linear-gradient(90deg, #00d4aa, #00ff9d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p { font-size: 1.4rem; max-width: 700px; opacity: 0.9; }
+    .btn-primary {
+      margin-top: 2rem;
+      padding: 14px 40px;
+      background: var(--green);
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-primary:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(0,212,170,0.4); }
+
+    /* === HIDDEN HACKED ELEMENTS (appear only after click) === */
+    .hacked-banner, .scanlines, .terminal, .overlay { display: none; }
+
+    .hacked-banner {
+      position: fixed; top: 0; left: 0; right: 0;
+      background: var(--red); color: white;
+      padding: 1.2rem; text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2rem; font-weight: bold;
+      z-index: 99999;
+      animation: flash 0.7s infinite;
+    }
+    @keyframes flash { 0%,100% { opacity: 1; } 50% { opacity: 0.8; } }
+
+    canvas#matrix { position: fixed; top: 0; left: 0; z-index: -1; opacity: 0; transition: opacity 2s; }
+
+    .scanlines {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: repeating-linear-gradient(0deg, rgba(0,255,0,0.03), transparent 2px);
+      pointer-events: none; z-index: 998;
+      animation: scan 10s linear infinite;
+    }
+    @keyframes scan { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+    .terminal {
+      position: fixed; bottom: 20px; left: 20px;
+      background: #000; border: 2px solid #0f0;
+      padding: 15px; width: 500px; height: 280px;
+      color: #0f0; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem; overflow: hidden;
+      box-shadow: 0 0 30px #0f0;
+    }
+
+    /* Styled On-Screen Popups */
+    .popup {
+      position: fixed; top: 50%; left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: #000; border: 3px solid #0f0;
+      padding: 30px; max-width: 500px; width: 90%;
+      text-align: center; z-index: 100000;
+      box-shadow: 0 0 60px rgba(0,255,0,0.6);
+      animation: popup 0.8s forwards;
+    }
+    @keyframes popup {
+      0% { transform: translate(-50%, -50%) scale(0) rotate(-10deg); }
+      70% { transform: translate(-50%, -50%) scale(1.1); }
+      100% { transform: translate(-50%, -50%) scale(1); }
+    }
+    .popup.critical { border-color: var(--red); box-shadow: 0 0 60px rgba(255,0,0,0.6); }
+    .popup h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.2rem; margin-bottom: 15px;
+      color: var(--red); text-shadow: 0 0 20px;
+    }
+    .popup p { font-size: 1.1rem; margin: 15px 0; }
+    .popup .btn { margin-top: 20px; padding: 12px 30px; background: var(--red); color: white; border: none; cursor: pointer; font-weight: bold; }
+
+    #ransom .btc {
+      background: rgba(0,255,0,0.1); padding: 15px; border: 2px dashed #0f0;
+      margin: 20px 0; font-family: 'JetBrains Mono'; word-break: break-all;
+    }
+    #countdown { font-size: 3rem; color: var(--red); font-family: 'Orbitron'; margin: 20px 0; }
+
+    /* Only shown after trigger */
+    .disclaimer {
+      position: fixed; bottom: 10px; right: 10px;
+      background: rgba(0,0,0,0.9); padding: 12px 20px;
+      border: 2px solid #0f0; border-radius: 8px;
+      font-size: 0.9rem; color: #0f0; z-index: 99999;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- REAL-LOOKING HEADER -->
+  <header>
+    <nav>
+      <div class="logo">CryptoVault</div>
+      <div class="nav-links">
+        <a href="#" class="trigger">Markets</a>
+        <a href="#" class="trigger">Trade</a>
+        <a href="#" class="trigger">Wallet</a>
+        <a href="#" class="trigger">Earn</a>
+        <a href="#" class="trigger">Support</a>
+        <a href="#" class="trigger">Log In</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- REAL-LOOKING HERO -->
+  <section class="hero">
+    <h1>Trade Crypto with Confidence</h1>
+    <p>Join millions of users trading Bitcoin, Ethereum, and 300+ assets on the most secure platform.</p>
+    <button class="btn-primary trigger">Start Trading Now</button>
+  </section>
+
+  <!-- HIDDEN HACKED ELEMENTS -->
+  <div class="hacked-banner">SYSTEM COMPROMISED — DARKLOCK SYNDICATE</div>
+  <div class="scanlines"></div>
+  <canvas id="matrix"></canvas>
+
+  <div class="terminal">
+    > Initializing breach protocol...<br>
+    > Bypassing 2FA... OK<br>
+    > Extracting private keys... 1,234,567 found<br>
+    > Dumping database... 2.8M users<br>
+    > Access granted. You have been owned.
+  </div>
+
+  <!-- Styled Popups -->
+  <div id="alert1" class="popup critical" style="display:none;">
+    <h2>ACCESS DENIED</h2>
+    <p>Intrusion detected. Your session has been terminated.</p>
+    <button class="btn" onclick="this.parentElement.style.display='none'">CLOSE</button>
+  </div>
+
+  <div id="alert2" class="popup critical" style="display:none;">
+    <h2>WALLET COMPROMISED</h2>
+    <p>All funds have been moved.<br><em>()</em></p>
+    <button class="btn" onclick="this.parentElement.style.display='none'">I UNDERSTAND</button>
+  </div>
+
+  <div id="ransom" class="popup critical" style="display:none;">
+    <h2>YOUR EXCHANGE IS OURS</h2>
+    <p>Pay 50 BTC within 48 hours or all data will be leaked.</p>
+    <div class="btc">bc1qdemo0000000000000000000000000000000000</div>
+    <div id="countdown">47:59:59</div>
+    <p><strong>This is a cybersecurity awareness demo</strong></p>
+    <button class="btn" onclick="this.parentElement.style.display='none'">REFUSE</button>
+  </div>
+
+  <div class="disclaimer">
+    <br>
+    
+  </div>
+
+<script>
+// Matrix Rain
+const canvas = document.getElementById('matrix');
+const ctx = canvas.getContext('2d');
+canvas.width = innerWidth; canvas.height = innerHeight;
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()";
+const fontSize = 16;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#0f0';
+  ctx.font = fontSize + 'px monospace';
+  for (let i = 0; i < drops.length; i++) {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * fontSize, drops[i] * fontSize);
+    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+    drops[i]++;
+  }
+}
+
+// Trigger Hacked Mode
+let activated = false;
+document.querySelectorAll('.trigger').forEach(el => {
+  el.addEventListener('click', e => {
+    e.preventDefault();
+    if (activated) return;
+    activated = true;
+
+    // Activate all effects
+    document.body.style.background = '#000';
+    document.querySelector('.hacked-banner').style.display = 'block';
+    document.querySelector('.scanlines').style.display = 'block';
+    document.querySelector('.terminal').style.display = 'block';
+    document.querySelector('.disclaimer').style.display = 'block';
+    document.getElementById('matrix').style.opacity = '0.15';
+    setInterval(drawMatrix, 50);
+
+    // Show popups
+    setTimeout(() => document.getElementById('alert1').style.display = 'block', 1000);
+    setTimeout(() => document.getElementById('alert2').style.display = 'block', 2500);
+    setTimeout(() => document.getElementById('ransom').style.display = 'block', 4500);
+
+    // Countdown
+    let time = 48 * 3600;
+    setInterval(() => {
+      if (time <= 0) return;
+      time--;
+      const h = String(Math.floor(time / 3600)).padStart(2, '0');
+      const m = String(Math.floor((time % 3600) / 60)).padStart(2, '0');
+      const s = String(time % 60).padStart(2, '0');
+      document.getElementById('countdown').textContent = `${h}:${m}:${s}`;
+    }, 1000);
+  });
+});
+
+window.onresize = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+</script>
+</body>
+</html>
